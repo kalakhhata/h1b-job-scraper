@@ -1,0 +1,41 @@
+# --- Secrets --------------------------------------------------------------
+.env
+.env.local
+*.env.backup
+
+# --- Runtime data (user-specific, never commit) ---------------------------
+data/jobs.db
+data/jobs/*.csv
+data/jobs/*.json
+
+# --- Python ---------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# --- Virtual envs ---------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+
+# --- IDE ------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# --- OS -------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+
+# --- Build/test -----------------------------------------------------------
+*.log
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
