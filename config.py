@@ -99,6 +99,10 @@ GMAIL_APP_PASSWORD = os.getenv("GMAIL_APP_PASSWORD", "")
 RECIPIENT_EMAIL = os.getenv("RECIPIENT_EMAIL", GMAIL_USER)
 SERPAPI_KEY = os.getenv("SERPAPI_KEY", "")
 RUN_HOUR = int(os.getenv("RUN_HOUR", "8"))
+EMAIL_DIGEST_DESCRIPTION = os.getenv(
+    "EMAIL_DIGEST_DESCRIPTION",
+    "H-1B-friendly entry-level SWE roles scored for Python, Java, FastAPI, distributed systems."
+)
 
 # --- Dedup -----------------------------------------------------------------
 DEDUP_WINDOW_DAYS = 30

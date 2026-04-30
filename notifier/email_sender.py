@@ -64,7 +64,7 @@ def _render_html(jobs: list[JobPosting]) -> str:
     return f"""
     <html><body style="font-family: Arial, sans-serif;">
     <h2>H-1B-friendly jobs - top {len(jobs)}</h2>
-    <p>Scored for Om's profile (Python/Java, FastAPI, distributed systems, 16mo XP).</p>
+    <p>{_esc(config.EMAIL_DIGEST_DESCRIPTION)}</p>
     <table border="1" cellpadding="8" cellspacing="0" style="border-collapse: collapse;">
       <thead style="background:#111; color:#fff;">
         <tr><th>#</th><th>Company</th><th>Title</th><th>Location</th>
@@ -73,7 +73,7 @@ def _render_html(jobs: list[JobPosting]) -> str:
       <tbody>{table}</tbody>
     </table>
     <p style="color:#777;font-size:12px;margin-top:24px;">
-      Built by Om Patel - documenting my F-1 OPT job search.
+      Built with H-1B Job Scraper.
     </p>
     </body></html>
     """

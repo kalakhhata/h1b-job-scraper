@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import logging
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Iterable, Optional
 
 from bs4 import BeautifulSoup
@@ -65,17 +65,15 @@ class LinkedInScraper(BaseScraper):
             self._sleep()
         return results
 
-    def hydrate(self, postings):
+    def hydrate(self, postings: list[JobPosting]) -> None:
         """Fill in descriptions for a SUBSET of postings (call after filtering)."""
         for p in postings:
             self._hydrate(p)
             self._sleep()
 
-
-    def _hydrate(self, posting) -> None:
+    def _hydrate(self, posting: JobPosting) -> None:
         """Fetch the job detail page and fill in description + salary."""
-        import re as _re
-        m = _re.search(r"/view/[^/]*-(\d+)", posting.apply_url) or _re.search(r"(\d{8,})", posting.apply_url)
+        m = re.search(r"/view/[^/]*-(\d+)", posting.apply_url) or re.search(r"(\d{8,})", posting.apply_url)
         if not m:
             log.debug("[linkedin] hydrate: no job_id from %s", posting.apply_url)
             return
@@ -102,7 +100,7 @@ class LinkedInScraper(BaseScraper):
         salary_el = (
             soup.select_one(".salary")
             or soup.select_one(".compensation__salary")
-            or soup.find(string=_re.compile(r"\$[0-9,]+"))
+            or soup.find(string=re.compile(r"\$[0-9,]+"))
         )
         if salary_el:
             posting.salary_range = (
@@ -151,7 +149,7 @@ def _parse_relative(text: str) -> str:
     t = text.lower()
     m = re.search(r"(\d+)\s+day", t)
     if m:
-        return (datetime.utcnow().date() - timedelta(days=int(m.group(1)))).isoformat()
+        return (datetime.now(timezone.utc).date() - timedelta(days=int(m.group(1)))).isoformat()
     if "hour" in t or "minute" in t or "just" in t:
-        return datetime.utcnow().date().isoformat()
+        return datetime.now(timezone.utc).date().isoformat()
     return "unknown"
