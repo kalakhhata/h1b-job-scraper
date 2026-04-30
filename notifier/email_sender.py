@@ -73,7 +73,7 @@ def _render_html(jobs: list[JobPosting]) -> str:
       <tbody>{table}</tbody>
     </table>
     <p style="color:#777;font-size:12px;margin-top:24px;">
-      Built with H-1B Job Scraper.
+      {_esc(config.EMAIL_DIGEST_FOOTER)}
     </p>
     </body></html>
     """

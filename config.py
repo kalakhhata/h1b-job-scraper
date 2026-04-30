@@ -103,6 +103,10 @@ EMAIL_DIGEST_DESCRIPTION = os.getenv(
     "EMAIL_DIGEST_DESCRIPTION",
     "H-1B-friendly entry-level SWE roles scored for Python, Java, FastAPI, distributed systems."
 )
+EMAIL_DIGEST_FOOTER = os.getenv(
+    "EMAIL_DIGEST_FOOTER",
+    "Built by Om Patel — documenting my F-1 OPT job search."
+)
 
 # --- Dedup -----------------------------------------------------------------
 DEDUP_WINDOW_DAYS = 30
