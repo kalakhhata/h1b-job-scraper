@@ -1,0 +1,15 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+.git/
+.github/
+.env
+.env.local
+data/jobs.db
+data/jobs/*.csv
+data/jobs/*.json
+.pytest_cache/
+.DS_Store
+*.log
+tests/

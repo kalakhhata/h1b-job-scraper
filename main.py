@@ -17,7 +17,7 @@ import schedule
 from tabulate import tabulate
 
 import config
-from scrapers import IndeedScraper, LinkedInScraper, JobSpyScraper, JobPosting
+from scrapers import LinkedInScraper, JobSpyScraper, JobPosting
 from filters import load_sponsors, passes_hard_filters, score_posting
 from notifier import send_digest
 from storage import filter_unseen, mark_seen, write_csv

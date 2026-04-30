@@ -127,17 +127,33 @@ h1b_job_scraper/
 
 ## Pipeline
 
-```
-Scrape (jobspy + linkedin)
-  -> canonical sponsor match
-    -> hard filters (title, location, age, cleared-role, negative phrases)
-      -> hydrate LinkedIn detail pages (only for post-filter survivors)
-        -> soft score
-          -> dedup against 30-day SQLite window
-            -> CSV + email digest
+```mermaid
+flowchart LR
+    A[JobSpy<br/>Indeed] --> M[Merge sources]
+    B[LinkedIn<br/>guest API] --> M
+    M --> S[Sponsor match<br/>fuzzy name lookup]
+    S --> H[Hard filters<br/>title, location, age,<br/>cleared-role, negatives]
+    H --> Y[Hydrate LinkedIn<br/>detail pages]
+    Y --> R[Soft score<br/>stack, salary, signals]
+    R --> D[SQLite dedup<br/>30-day window]
+    D --> O[CSV + Email digest]
 ```
 
 LinkedIn hydration (fetching each posting's detail page for description/salary) runs only on filter survivors — typically ~20 postings — which keeps runtime under 4 minutes instead of 15+.
+
+## Scoring rubric
+
+Each posting that survives hard filters gets soft-scored. Higher score = better fit.
+
+| Signal | Points | Source |
+|---|---|---|
+| Stack keyword in description (Python, Java, FastAPI, Kafka, Redis, AWS, RAG, LLM, etc.) | +1 each | `STACK_KEYWORDS` in `config.py` |
+| Entry-level cue in title (junior, associate, new grad, " I ", etc.) | +2 | `ENTRY_LEVEL_KEYWORDS` |
+| Salary parsed and floor met (>= `$65k` by default) | +1 | jobspy salary fields |
+| Remote or hybrid in location | +1 | location string |
+| Sponsorship signal in description (`H1B`, `H-1B`, `OPT`, `visa sponsorship`) | +3 | `SPONSORSHIP_SIGNALS` |
+
+The result is sorted descending. The email digest sends the top 10. Scoring weights are intentionally simple — they're tunable in `config.py` without touching code.
 
 ## Example output
 
@@ -173,6 +189,14 @@ Expected: `len=16 spaces=False quotes=False`.
 Scrapers break when sites change their markup. Check logs for `0 cards` or empty rows, then inspect the current HTML and update selectors in the relevant scraper. The `BaseScraper` handles 429s, retries, and UA rotation for you.
 
 This tool is for personal research. Respect each site's robots.txt and rate limits. Don't abuse the free endpoints.
+
+## Contributors
+
+Thanks to everyone who has helped improve this project:
+
+- [@DathwikK](https://github.com/DathwikK) — type hints, deprecated API fixes, configurable email digest (v0.2.0)
+
+PRs welcome. If you hit a bug or have an improvement, open an issue first so we can discuss the approach before you sink time into a PR.
 
 ## License
 

@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+      fail-fast: false
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pydantic
+          pip install -r requirements.txt
+          pip install pytest ruff
+
+      - name: Lint with ruff
+        run: |
+          ruff check . --output-format=github --select=E,F,W --ignore=E501,E402
+        continue-on-error: true
+
+      - name: Import smoke test
+        env:
+          GMAIL_USER: ""
+          GMAIL_APP_PASSWORD: ""
+          RECIPIENT_EMAIL: ""
+        run: |
+          python -c "import config; import main; from scrapers import JobSpyScraper, LinkedInScraper, JobPosting; from filters import load_sponsors, passes_hard_filters, score_posting; from notifier import send_digest; from storage import filter_unseen, mark_seen, write_csv; print('OK: all modules import')"
+
+      - name: Run pytest
+        run: |
+          pytest -q
+        continue-on-error: false
